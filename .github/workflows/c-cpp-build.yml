@@ -1,0 +1,21 @@
+name: C build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build mandatory and bonus targets
+        run: |
+          make -C minitalk fclean all
+          make -C minitalk fclean bonus

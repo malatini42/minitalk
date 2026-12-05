@@ -13,6 +13,8 @@
 #ifndef MINITALK_H
 # define MINITALK_H
 
+# define MISSING_STRING_ERROR "Error.\nYou did not inputed a string.\n"
+
 # include <unistd.h>
 # include <stdio.h>
 # include <signal.h>
