@@ -84,7 +84,7 @@ int	main(int argc, char **argv)
 		}
 		else if (argc == 2)
 		{
-			write(2, "Error.\nYou did not inputed a string.\n", 38);
+			write(2, MISSING_STRING_ERROR, sizeof(MISSING_STRING_ERROR) - 1);
 			exit (EXIT_FAILURE);
 		}
 	}

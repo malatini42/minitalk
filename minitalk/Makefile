@@ -1,68 +1,47 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: mahautlatinis <mahautlatinis@student.42    +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2021/06/14 19:28:43 by malatini          #+#    #+#              #
-#    Updated: 2023/10/07 20:08:27 by mahautlatin      ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
+CLIENT = client
+SERVER = server
+CLIENT_B = bonus/client_bonus
+SERVER_B = bonus/server_bonus
 
-CLIENT			=	client
+CC ?= cc
+CFLAGS ?= -Wall -Wextra -Werror
+RM ?= rm -f
 
-BONUS			= 	./bonus/
+SRCS_CLIENT = client.c
+SRCS_SERVER = server.c
+SRCS_CLIENT_B = bonus/client_bonus.c
+SRCS_SERVER_B = bonus/server_bonus.c
 
-CLIENT_B		=	${BONUS}client_bonus
+OBJS_CLIENT = $(SRCS_CLIENT:.c=.o)
+OBJS_SERVER = $(SRCS_SERVER:.c=.o)
+OBJS_CLIENT_B = $(SRCS_CLIENT_B:.c=.o)
+OBJS_SERVER_B = $(SRCS_SERVER_B:.c=.o)
 
-SERVER			=	server
+all: $(CLIENT) $(SERVER)
 
-SERVER_B		=	${BONUS}server_bonus
+bonus: $(CLIENT_B) $(SERVER_B)
 
-SRCS_CLIENT 	= 	./client.c \
+$(CLIENT): $(OBJS_CLIENT)
+	$(CC) $(CFLAGS) -o $@ $^
 
-SRCS_CLIENT_B	=	${BONUS}client_bonus.c \
+$(SERVER): $(OBJS_SERVER)
+	$(CC) $(CFLAGS) -o $@ $^
 
-SRCS_SERVER 	=	./server.c \
+$(CLIENT_B): $(OBJS_CLIENT_B)
+	$(CC) $(CFLAGS) -o $@ $^
 
-SRCS_SERVER_B 	=	${BONUS}server_bonus.c \
+$(SERVER_B): $(OBJS_SERVER_B)
+	$(CC) $(CFLAGS) -o $@ $^
 
-OBJS_CLIENT 	=	${SRCS_CLIENT:.c=.o}
-OBJS_CLIENT_B 	=	${SRCS_CLIENT_B:.c=.o}
-OBJS_SERVER 	=	${SRCS_SERVER:.c=.o}
-OBJS_SERVER_B 	=	${SRCS_SERVER_B:.c=.o}
-
-CC				=	gcc
-
-CFLAGS			=	-Wall -Wextra -Werror
-
-RM				=	rm -rf
-
-all:			${SERVER} ${CLIENT}
-
-bonus:			${CLIENT_B} ${SERVER_B}
-
-.c.o:			${CC} ${CFLAGS} -c $< o ${<:.c=.o}
-
-${CLIENT}:		${OBJS_CLIENT}
-				${CC} ${CFLAGS} -o ${CLIENT} ${OBJS_CLIENT}
-
-${SERVER}:		${OBJS_SERVER}
-				${CC} ${CFLAGS} -o ${SERVER} ${OBJS_SERVER}
-
-${CLIENT_B}:	${OBJS_CLIENT_B}
-				${CC} ${CFLAGS} -o ${CLIENT_B} ${OBJS_CLIENT_B}
-
-${SERVER_B}:	${OBJS_SERVER_B}
-				${CC} ${CFLAGS} -o ${SERVER_B} ${OBJS_SERVER_B}
+%.o: %.c minitalk.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 clean:
-				${RM} ${OBJS_CLIENT} ${OBJS_SERVER} ${OBJS_CLIENT_B} ${OBJS_SERVER_B}
+	$(RM) $(OBJS_CLIENT) $(OBJS_SERVER) $(OBJS_CLIENT_B) $(OBJS_SERVER_B)
 
-fclean:			clean
-				${RM} ${CLIENT} ${SERVER} ${CLIENT_B} ${SERVER_B}
+fclean: clean
+	$(RM) $(CLIENT) $(SERVER) $(CLIENT_B) $(SERVER_B)
 
-re:				fclean all
+re: fclean all
 
-.PHONY:			all bonus clean fclean re
+.PHONY: all bonus clean fclean re
