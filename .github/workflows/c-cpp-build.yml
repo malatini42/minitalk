@@ -1,4 +1,4 @@
-name: C build
+name: C build and delivery tests
 
 on:
   push:
@@ -15,7 +15,5 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build mandatory and bonus targets
-        run: |
-          make -C minitalk fclean all
-          make -C minitalk fclean bonus
+      - name: Build and test both clients and servers
+        run: make -C minitalk test

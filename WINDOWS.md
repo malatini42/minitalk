@@ -20,7 +20,7 @@ sudo apt install -y build-essential git python3
 Clone the repository inside the Linux filesystem (for example, under ~/src), not under /mnt/c, then install the project dependencies:
 
 ~~~sh
-sudo apt update && sudo apt install -y build-essential
+sudo apt update && sudo apt install -y build-essential python3
 ~~~
 
 ## Build and check
@@ -28,7 +28,7 @@ sudo apt update && sudo apt install -y build-essential
 From the repository root in the Ubuntu terminal:
 
 ~~~sh
-make -C minitalk fclean all && make -C minitalk fclean bonus
+make -C minitalk test
 ~~~
 
-The Windows-hosted WSL GitHub Actions job installs the same Ubuntu environment, then compiles the project and runs its automated checks. For graphical projects it validates the build and non-graphical tests; opening a game window still requires WSLg or another configured X server.
+The Windows-hosted WSL GitHub Actions job installs the same Ubuntu environment, then compiles the project and runs its automated checks. The test uses only child processes started by its Python runner.
