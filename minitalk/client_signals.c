@@ -37,13 +37,17 @@ int	setup_sender(pid_t pid)
 
 static int	wait_for_ack(void)
 {
-	int	attempt;
+	struct timespec	start;
+	struct timespec	now;
 
-	attempt = 0;
-	while (g_ack.signal == 0 && attempt < 3000)
+	if (clock_gettime(CLOCK_MONOTONIC, &start) == -1)
+		return (0);
+	while (g_ack.signal == 0)
 	{
+		if (clock_gettime(CLOCK_MONOTONIC, &now) == -1
+			|| now.tv_sec - start.tv_sec >= 4)
+			break ;
 		usleep(1000);
-		attempt++;
 	}
 	return (g_ack.signal);
 }

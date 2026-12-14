@@ -17,6 +17,7 @@
 # include <limits.h>
 # include <signal.h>
 # include <stdlib.h>
+# include <time.h>
 # include <unistd.h>
 
 # define MISSING_STRING_ERROR "Error.\nYou did not inputed a string.\n"

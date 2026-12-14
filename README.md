@@ -44,7 +44,7 @@ Le client attend la confirmation du serveur avant d’envoyer le bit suivant.
 L’identifiant transmis par `sigaction` permet de reconnaître le bon émetteur.
 Un serveur déjà occupé refuse un deuxième client pour éviter de mélanger les
 octets. Si le serveur ne peut pas confirmer un bit, le client termine avec
-une erreur après une attente bornée. Les octets déjà affichés restent visibles.
+une erreur après une attente bornée mesurée en secondes, même si un runner\nralentit les appels à usleep. Les octets déjà affichés restent visibles.
 Le serveur dort entre les signaux et n’occupe plus un cœur au repos.
 
 Le serveur envoie la confirmation depuis sa boucle après le retour du
