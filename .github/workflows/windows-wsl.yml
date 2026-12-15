@@ -31,6 +31,5 @@ jobs:
           exec: |
             set -euo pipefail
             sudo apt-get update
-            sudo apt-get install --yes build-essential
-            make -C minitalk fclean all
-            make -C minitalk fclean bonus
+            sudo apt-get install --yes build-essential python3
+            make -C minitalk test
