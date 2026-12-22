@@ -5,3 +5,5 @@
 Icon*
 /minitalk/bonus/client_bonus
 /minitalk/bonus/server_bonus
+
+/tests/decoder

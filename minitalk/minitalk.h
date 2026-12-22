@@ -20,10 +20,13 @@
 # include <time.h>
 # include <unistd.h>
 
-# define MISSING_STRING_ERROR "Error.\nYou did not inputed a string.\n"
-# define PID_ERROR "Error.\nMissing PID.\n"
+# define MISSING_STRING_ERROR "Error.\nMissing message.\n"
+# define PID_ERROR "Error.\nInvalid PID.\n"
 # define DELIVERY_ERROR "Error.\nThe message could not be delivered.\n"
 # define CLIENT_USAGE "Usage: client <server-pid> <message>\n"
+# define SERVER_USAGE "Usage: server\n"
+# define OUTPUT_ERROR "Error.\nCannot write server output.\n"
+# define TIMEOUT_SECONDS 4
 # define BONUS_END "C'est la fin.\n"
 
 typedef struct s_ack
@@ -35,6 +38,8 @@ typedef struct s_ack
 typedef struct s_receiver
 {
 	volatile sig_atomic_t	sender;
+	volatile sig_atomic_t	seconds;
+	volatile sig_atomic_t	nanos;
 	volatile sig_atomic_t	bits;
 	volatile sig_atomic_t	byte;
 	volatile sig_atomic_t	bonus;
@@ -49,7 +54,7 @@ int				setup_receiver(int bonus);
 int				decode_signal(int sig, pid_t sender);
 void			set_receiver_bonus(int bonus);
 sig_atomic_t	get_receiver_finished(void);
-int				run_server(int bonus);
+int				run_server(int argc, int bonus);
 int				run_client(int argc, char **argv);
 
 #endif

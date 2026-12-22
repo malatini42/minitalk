@@ -15,7 +15,5 @@
 int	main(int argc, char **argv)
 {
 	(void)argv;
-	if (argc == 1)
-		return (run_server(1));
-	return (EXIT_SUCCESS);
+	return (run_server(argc, 1));
 }

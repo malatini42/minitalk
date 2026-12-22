@@ -43,9 +43,12 @@ clean:
 	$(RM) $(sort $(OBJS_CLIENT) $(OBJS_CLIENT_B) $(OBJS_SERVER) $(OBJS_SERVER_B))
 
 fclean: clean
-	$(RM) $(CLIENT) $(SERVER) $(CLIENT_B) $(SERVER_B)
+	$(RM) $(CLIENT) $(SERVER) $(CLIENT_B) $(SERVER_B) ../tests/decoder
 
-test: all bonus
+../tests/decoder: ../tests/decoder.c server_signals.o minitalk.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I. $< server_signals.o -o $@
+
+test: all bonus ../tests/decoder
 	$(PYTHON) ../tests/test_delivery.py
 
 re: fclean all

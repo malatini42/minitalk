@@ -45,7 +45,9 @@ static int	wait_for_ack(void)
 	while (g_ack.signal == 0)
 	{
 		if (clock_gettime(CLOCK_MONOTONIC, &now) == -1
-			|| now.tv_sec - start.tv_sec >= 4)
+			|| now.tv_sec - start.tv_sec > TIMEOUT_SECONDS
+			|| (now.tv_sec - start.tv_sec == TIMEOUT_SECONDS
+				&& now.tv_nsec >= start.tv_nsec))
 			break ;
 		usleep(1000);
 	}

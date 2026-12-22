@@ -12,28 +12,47 @@
 
 #include "minitalk.h"
 
-static void	put_pid(pid_t pid)
+static int	print_pid(pid_t pid)
 {
-	char	digit;
+	char	buffer[24];
+	int		i;
 
-	if (pid > 9)
-		put_pid(pid / 10);
-	digit = pid % 10 + '0';
-	write(1, &digit, 1);
+	i = sizeof(buffer);
+	buffer[--i] = '\n';
+	while (pid > 0)
+	{
+		buffer[--i] = pid % 10 + '0';
+		pid /= 10;
+	}
+	return (write(1, "My pid is: ", 11) == 11
+		&& write(1, buffer + i, sizeof(buffer) - i)
+		== (ssize_t)(sizeof(buffer) - i));
 }
 
-int	run_server(int bonus)
+static int	output_error(void)
 {
-	if (!setup_receiver(bonus))
+	write(2, OUTPUT_ERROR, sizeof(OUTPUT_ERROR) - 1);
+	return (EXIT_FAILURE);
+}
+
+int	run_server(int argc, int bonus)
+{
+	if (argc != 1)
+	{
+		write(2, SERVER_USAGE, sizeof(SERVER_USAGE) - 1);
 		return (EXIT_FAILURE);
-	write(1, "My pid is: ", 11);
-	put_pid(getpid());
-	write(1, "\n", 1);
+	}
+	if (signal(SIGPIPE, SIG_IGN) == SIG_ERR || !setup_receiver(bonus))
+		return (EXIT_FAILURE);
+	if (!print_pid(getpid()))
+		return (output_error());
 	while (!get_receiver_finished())
 	{
 		flush_receiver_ack();
 		usleep(1000);
 	}
 	flush_receiver_ack();
+	if (get_receiver_finished() < 0)
+		return (output_error());
 	return (EXIT_SUCCESS);
 }

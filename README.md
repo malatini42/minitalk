@@ -1,13 +1,24 @@
-# minitalk 📚
+# 📡 minitalk · Une conversation bit par bit
 
-minitalk - 2021 (Common Core)
+**42 · Tronc commun · C · Validé à 125 % le 16 juin 2021**
 
-- Actual Status : finished.
-- Result : 125% (validated 06/16/2021)
+Le défi de 2021 était de transmettre une chaîne entre deux processus avec
+deux signaux Unix. Pour envoyer la lettre `A`, le client extrait les bits
+de l’octet 65, du plus fort au plus faible. Le serveur lit ainsi `01000001`
+et reconstruit la lettre avec des décalages binaires.
 
-[Watch](https://youtu.be/oT4pgwY3l5U)
+```text
+Client                         Serveur
+  ├──── SIGUSR1 (bit 0) ─────────►│
+  │◄─── SIGUSR1 (reçu) ──────────┤
+  ├──── SIGUSR2 (bit 1) ─────────►│
+  │◄─── SIGUSR1 (reçu) ──────────┤
+  │       … six autres bits …    │ → affiche A
+```
 
-![Alt text](/clientserver.png?raw=true 'Correction')
+[Voir la vidéo du projet](https://youtu.be/oT4pgwY3l5U) · [Installation Windows](WINDOWS.md)
+
+![Terminaux du client et du serveur lors de la correction](./clientserver.png)
 
 ## Échanger un message
 
@@ -56,11 +67,55 @@ Envoyer la confirmation trop tôt permettrait au client d’entrer dans cette
 fenêtre. Un signal sans émetteur reconnu n’est pas interprété comme un bit.
 [Implémentation de la livraison des signaux dans XNU](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_sig.c#L2247-L2253)
 
-Lancez `make -C minitalk test` avec Python 3 pour vérifier l’UTF-8, les octets
-bruts, la confirmation finale, le refus d’un second émetteur et l’arrêt propre
-du client lorsqu’un serveur de test est suspendu. GitHub exécute cette même
-commande sur macOS, Ubuntu et Windows avec WSL.
+## Que se passe-t-il si un client se fige ?
 
-## Windows
+Un client envoie un bit puis reste suspendu. Son PID existe toujours.
+Auparavant, le serveur refusait indéfiniment les autres clients dans ce cas.
 
-Use [WSL 2 with Ubuntu 24.04](WINDOWS.md) to build and run this POSIX project on Windows.
+```diff
+- if (g_receiver.sender != 0 && (kill(g_receiver.sender, 0) == 0
+-         || errno != ESRCH))
++ if (g_receiver.sender != 0 && (elapsed < TIMEOUT_SECONDS
++         || (elapsed == TIMEOUT_SECONDS
++             && now.tv_nsec < g_receiver.nanos))
++     && (kill(g_receiver.sender, 0) == 0 || errno != ESRCH))
+      return (0);
+```
+
+Le [récepteur](minitalk/server_signals.c) mesure désormais le temps depuis
+le dernier bit accepté. Après quatre secondes de silence, un autre client
+peut prendre la main. Le serveur efface les bits de l’octet incomplet.
+Il accepte aussi immédiatement un remplaçant si le premier processus a
+disparu. Les octets déjà imprimés restent visibles.
+
+Le [client](minitalk/client_signals.c) compare aussi les nanosecondes.
+Entre 10,9 s et 14,0 s, seulement 3,1 s se sont écoulées. Comparer les
+secondes seules pouvait interrompre l’attente presque une seconde trop tôt.
+
+Si le lecteur d’un tube ferme sa sortie, le serveur traite l’erreur
+d’écriture, prévient le client par `SIGUSR2` et quitte avec le code 1.
+
+## 🧪 Vérifier la transmission
+
+Depuis la racine, avec un compilateur C, Make et Python 3, exécute ces commandes.
+
+```sh
+make -C minitalk test
+make -C minitalk fclean
+```
+
+- Le [testeur C](tests/decoder.c) injecte chaque octet directement dans
+  le décodeur, y compris le zéro qui marque la fin du message.
+- Le [testeur Python](tests/test_delivery.py) lance les processus et compare
+  les octets reçus aux 255 valeurs non nulles. Il couvre aussi l’UTF-8,
+  les arguments invalides, les interruptions, la concurrence et les tubes fermés.
+
+**Limite observée lors d’une suspension de 60 ms.** Sous Linux, le transfert
+a repris. Sous macOS, le premier signal est resté sans confirmation, le client
+a renvoyé une erreur et le serveur a reçu le message suivant intact. Renvoyer
+automatiquement un bit sans confirmation risquerait de le compter deux fois.
+
+Les workflows macOS, Linux et [Windows via WSL 2](WINDOWS.md) se lancent
+manuellement. La Norminette v3 contrôle les sources du jeu de tests C et
+des exécutables. Ses remarques sur les variables globales concernent les
+états partagés entre les gestionnaires de signaux et la boucle principale.

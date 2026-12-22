@@ -14,18 +14,28 @@
 
 static t_receiver	g_receiver;
 
-/* The handler owns message state and serializes both data signals. */
-
+/* Only the two mutually masked signal handlers update this timestamp. */
 static int	can_receive(pid_t sender)
 {
-	if (g_receiver.sender == sender)
-		return (1);
-	if (g_receiver.sender != 0 && (kill(g_receiver.sender, 0) == 0
-			|| errno != ESRCH))
+	struct timespec	now;
+	unsigned int	elapsed;
+
+	if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
 		return (0);
-	g_receiver.sender = sender;
-	g_receiver.bits = 0;
-	g_receiver.byte = 0;
+	elapsed = (unsigned int)now.tv_sec - (unsigned int)g_receiver.seconds;
+	if (g_receiver.sender != sender)
+	{
+		if (g_receiver.sender != 0 && (elapsed < TIMEOUT_SECONDS
+				|| (elapsed == TIMEOUT_SECONDS
+					&& now.tv_nsec < g_receiver.nanos))
+			&& (kill(g_receiver.sender, 0) == 0 || errno != ESRCH))
+			return (0);
+		g_receiver.sender = sender;
+		g_receiver.bits = 0;
+		g_receiver.byte = 0;
+	}
+	g_receiver.seconds = now.tv_sec;
+	g_receiver.nanos = now.tv_nsec;
 	return (1);
 }
 
@@ -65,7 +75,10 @@ int	decode_signal(int sig, pid_t sender)
 		g_receiver.byte += 1;
 	g_receiver.bits++;
 	if (g_receiver.bits == 8 && !write_byte())
+	{
+		g_receiver.finished = -1;
 		return (SIGUSR2);
+	}
 	return (SIGUSR1);
 }
 
