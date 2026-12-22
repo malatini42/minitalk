@@ -1,9 +1,6 @@
 name: Windows WSL build and tests
 
-on:
-  pull_request:
-  push:
-    branches: [master]
+on: workflow_dispatch
 
 permissions:
   contents: read
@@ -31,6 +28,5 @@ jobs:
           exec: |
             set -euo pipefail
             sudo apt-get update
-            sudo apt-get install --yes build-essential
-            make -C minitalk fclean all
-            make -C minitalk fclean bonus
+            sudo apt-get install --yes build-essential python3
+            make -C minitalk test

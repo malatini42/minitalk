@@ -1,10 +1,9 @@
-name: C build
+name: C build and delivery tests
 
-on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
+on: workflow_dispatch
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -14,8 +13,6 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Build mandatory and bonus targets
-        run: |
-          make -C minitalk fclean all
-          make -C minitalk fclean bonus
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and test both clients and servers
+        run: make -C minitalk test
